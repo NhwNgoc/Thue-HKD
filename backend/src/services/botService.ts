@@ -136,12 +136,10 @@ export class BotService {
 
     if (token && !token.startsWith('demo_')) {
       try {
-        const response = await fetch('https://bot-api.zalo.me/v1/sendMessage', {
+        const response = await fetch(`https://bot-api.zaloplatforms.com/bot${token}/sendMessage`, {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
-            'token': token,
-            'Authorization': `Bearer ${token}`
+            'Content-Type': 'application/json'
           },
           body: JSON.stringify({
             chat_id: chatId,

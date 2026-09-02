@@ -79,7 +79,9 @@ app.post('/api/export/declaration', TaxController.exportDeclaration);
 // Zalo Bot
 app.post('/api/bot/pair', BotController.generatePairCode);
 app.get('/api/bot/status', BotController.getBotStatus);
-app.post('/api/bot/webhook', BotController.handleWebhook);
+app.all('/api/bot/webhook', BotController.handleWebhook);
+app.all('/bot/webhook', BotController.handleWebhook);
+app.all('/webhook', BotController.handleWebhook);
 app.patch('/api/notifications', BotController.updateNotificationSettings);
 app.delete('/api/account', BotController.wipeAccountData);
 

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "tunnel": "tsx src/tunnel.ts",
     "build": "tsc",
     "start": "node dist/server.js"
   },
@@ -20,6 +21,7 @@
     "uuid": "^11.1.0"
   },
   "devDependencies": {
+    "@ngrok/ngrok": "^1.7.0",
     "@types/cors": "^2.8.17",
     "@types/express": "^4.17.21",
     "@types/multer": "^1.4.12",
@@ -31,4 +33,3 @@
     "typescript": "^5.7.3"
   }
 }
-
