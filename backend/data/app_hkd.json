@@ -1,0 +1,509 @@
+{
+  "users": [
+    {
+      "id": "usr_test_01",
+      "zalo_user_id": "zalo_test_123",
+      "name": "Chủ Quán Test",
+      "created_at": "2026-09-02T09:59:08.457Z",
+      "bot_chat_id": "test_chat_999",
+      "bot_linked_at": "2026-09-02T09:59:08.559Z"
+    },
+    {
+      "id": "usr_1788343348812",
+      "zalo_user_id": "zalo_user_demo_01",
+      "name": "Chủ Hộ Kinh Doanh",
+      "avatar": "https://picsum.photos/200",
+      "created_at": "2026-09-02T10:02:28.812Z"
+    }
+  ],
+  "stores": [
+    {
+      "id": "str_test_01",
+      "owner_id": "usr_test_01",
+      "name": "Tạp Hóa & Quán Ăn Test",
+      "sector_code": "RETAIL",
+      "tax_code": "800999888",
+      "address": "123 Đường Láng, Đống Đa, Hà Nội",
+      "activation_date": "2026-01-01",
+      "established_date": "2026-01-01",
+      "created_at": "2026-09-02T09:59:08.458Z"
+    },
+    {
+      "id": "str_1788343361801",
+      "owner_id": "usr_1788343348812",
+      "name": "Cô Lan",
+      "sector_code": "RETAIL",
+      "tax_code": "",
+      "address": "",
+      "activation_date": "2026-09-02",
+      "established_date": "2026-09-02",
+      "created_at": "2026-09-02T10:02:41.801Z"
+    }
+  ],
+  "products": [
+    {
+      "id": "prd_1788343361801_0",
+      "store_id": "str_1788343361801",
+      "name": "Nước mắm Nam Ngư 500ml",
+      "unit": "chai",
+      "sale_price": 35000,
+      "cost_price": 28000,
+      "cost_price_is_manual": true,
+      "cost_price_updated_at": "2026-09-02T10:02:41.801Z",
+      "category": "Gia vị",
+      "emoji": "🍾",
+      "tax_sector_code": "RETAIL",
+      "is_active": true,
+      "sort_order": 0
+    },
+    {
+      "id": "prd_1788343361801_1",
+      "store_id": "str_1788343361801",
+      "name": "Dầu ăn Simply 1L",
+      "unit": "chai",
+      "sale_price": 52000,
+      "cost_price": 43000,
+      "cost_price_is_manual": true,
+      "cost_price_updated_at": "2026-09-02T10:02:41.801Z",
+      "category": "Gia vị",
+      "emoji": "🫗",
+      "tax_sector_code": "RETAIL",
+      "is_active": true,
+      "sort_order": 1
+    },
+    {
+      "id": "prd_1788343361801_2",
+      "store_id": "str_1788343361801",
+      "name": "Mì Hảo Hảo tôm chua cay",
+      "unit": "gói",
+      "sale_price": 4500,
+      "cost_price": 3600,
+      "cost_price_is_manual": true,
+      "cost_price_updated_at": "2026-09-02T10:02:41.801Z",
+      "category": "Mì - Thực phẩm ăn liền",
+      "emoji": "🍜",
+      "tax_sector_code": "RETAIL",
+      "is_active": true,
+      "sort_order": 2
+    },
+    {
+      "id": "prd_1788343361801_3",
+      "store_id": "str_1788343361801",
+      "name": "Thùng mì Hảo Hảo (30 gói)",
+      "unit": "thùng",
+      "sale_price": 125000,
+      "cost_price": 108000,
+      "cost_price_is_manual": true,
+      "cost_price_updated_at": "2026-09-02T10:02:41.801Z",
+      "category": "Mì - Thực phẩm ăn liền",
+      "emoji": "📦",
+      "tax_sector_code": "RETAIL",
+      "is_active": true,
+      "sort_order": 3
+    },
+    {
+      "id": "prd_1788343361801_4",
+      "store_id": "str_1788343361801",
+      "name": "Gạo ST25 túi 5kg",
+      "unit": "túi",
+      "sale_price": 180000,
+      "cost_price": 155000,
+      "cost_price_is_manual": true,
+      "cost_price_updated_at": "2026-09-02T10:02:41.801Z",
+      "category": "Lương thực",
+      "emoji": "🍚",
+      "tax_sector_code": "RETAIL",
+      "is_active": true,
+      "sort_order": 4
+    },
+    {
+      "id": "prd_1788343361801_5",
+      "store_id": "str_1788343361801",
+      "name": "Trứng gà tươi (vỉ 10 quả)",
+      "unit": "vỉ",
+      "sale_price": 32000,
+      "cost_price": 26000,
+      "cost_price_is_manual": true,
+      "cost_price_updated_at": "2026-09-02T10:02:41.801Z",
+      "category": "Thực phẩm tươi",
+      "emoji": "🥚",
+      "tax_sector_code": "RETAIL",
+      "is_active": true,
+      "sort_order": 5
+    },
+    {
+      "id": "prd_1788343361801_6",
+      "store_id": "str_1788343361801",
+      "name": "Sữa tươi Vinamilk có đường 1L",
+      "unit": "hộp",
+      "sale_price": 36000,
+      "cost_price": 30000,
+      "cost_price_is_manual": true,
+      "cost_price_updated_at": "2026-09-02T10:02:41.801Z",
+      "category": "Sữa & Bánh kẹo",
+      "emoji": "🥛",
+      "tax_sector_code": "RETAIL",
+      "is_active": true,
+      "sort_order": 6
+    },
+    {
+      "id": "prd_1788343361801_7",
+      "store_id": "str_1788343361801",
+      "name": "Nước ngọt Coca Cola 330ml",
+      "unit": "lon",
+      "sale_price": 10000,
+      "cost_price": 7800,
+      "cost_price_is_manual": true,
+      "cost_price_updated_at": "2026-09-02T10:02:41.801Z",
+      "category": "Nước giải khát",
+      "emoji": "🥤",
+      "tax_sector_code": "RETAIL",
+      "is_active": true,
+      "sort_order": 7
+    },
+    {
+      "id": "prd_1788343361801_8",
+      "store_id": "str_1788343361801",
+      "name": "Bia Heineken lon 330ml",
+      "unit": "lon",
+      "sale_price": 22000,
+      "cost_price": 18500,
+      "cost_price_is_manual": true,
+      "cost_price_updated_at": "2026-09-02T10:02:41.801Z",
+      "category": "Nước giải khát",
+      "emoji": "🍺",
+      "tax_sector_code": "RETAIL",
+      "is_active": true,
+      "sort_order": 8
+    },
+    {
+      "id": "prd_1788343361801_9",
+      "store_id": "str_1788343361801",
+      "name": "Bột giặt OMO 3kg",
+      "unit": "túi",
+      "sale_price": 135000,
+      "cost_price": 115000,
+      "cost_price_is_manual": true,
+      "cost_price_updated_at": "2026-09-02T10:02:41.801Z",
+      "category": "Hóa phẩm",
+      "emoji": "🧼",
+      "tax_sector_code": "RETAIL",
+      "is_active": true,
+      "sort_order": 9
+    },
+    {
+      "id": "prd_1788343361801_10",
+      "store_id": "str_1788343361801",
+      "name": "Nước rửa chén Sunlight 750g",
+      "unit": "chai",
+      "sale_price": 28000,
+      "cost_price": 22500,
+      "cost_price_is_manual": true,
+      "cost_price_updated_at": "2026-09-02T10:02:41.801Z",
+      "category": "Hóa phẩm",
+      "emoji": "🧴",
+      "tax_sector_code": "RETAIL",
+      "is_active": true,
+      "sort_order": 10
+    },
+    {
+      "id": "prd_1788343361801_11",
+      "store_id": "str_1788343361801",
+      "name": "Khăn giấy Pulppy 3 lớp",
+      "unit": "gói",
+      "sale_price": 24000,
+      "cost_price": 19000,
+      "cost_price_is_manual": true,
+      "cost_price_updated_at": "2026-09-02T10:02:41.801Z",
+      "category": "Gia dụng",
+      "emoji": "🧻",
+      "tax_sector_code": "RETAIL",
+      "is_active": true,
+      "sort_order": 11
+    },
+    {
+      "id": "prd_1788343361801_12",
+      "store_id": "str_1788343361801",
+      "name": "Đường tinh luyện Biên Hòa 1kg",
+      "unit": "túi",
+      "sale_price": 27000,
+      "cost_price": 22000,
+      "cost_price_is_manual": true,
+      "cost_price_updated_at": "2026-09-02T10:02:41.801Z",
+      "category": "Gia vị",
+      "emoji": "🧂",
+      "tax_sector_code": "RETAIL",
+      "is_active": true,
+      "sort_order": 12
+    },
+    {
+      "id": "prd_1788343361801_13",
+      "store_id": "str_1788343361801",
+      "name": "Bột ngọt Ajinomoto 454g",
+      "unit": "gói",
+      "sale_price": 34000,
+      "cost_price": 28000,
+      "cost_price_is_manual": true,
+      "cost_price_updated_at": "2026-09-02T10:02:41.801Z",
+      "category": "Gia vị",
+      "emoji": "🧂",
+      "tax_sector_code": "RETAIL",
+      "is_active": true,
+      "sort_order": 13
+    },
+    {
+      "id": "prd_1788343361801_14",
+      "store_id": "str_1788343361801",
+      "name": "Bánh Chocopie hộp 12 cái",
+      "unit": "hộp",
+      "sale_price": 58000,
+      "cost_price": 48000,
+      "cost_price_is_manual": true,
+      "cost_price_updated_at": "2026-09-02T10:02:41.801Z",
+      "category": "Sữa & Bánh kẹo",
+      "emoji": "🍪",
+      "tax_sector_code": "RETAIL",
+      "is_active": true,
+      "sort_order": 14
+    }
+  ],
+  "suppliers": [],
+  "purchase_orders": [],
+  "purchase_items": [],
+  "sales_orders": [
+    {
+      "id": "ord_test_01",
+      "store_id": "str_test_01",
+      "client_uuid": "uuid_test_01",
+      "order_date": "2026-08-30",
+      "order_time": "14:30:00",
+      "total_amount": 500000,
+      "cost_amount": 320000,
+      "payment_method": "cash",
+      "source": "quick",
+      "created_at": "2026-09-02T09:59:08.458Z",
+      "updated_at": "2026-09-02T09:59:08.458Z"
+    },
+    {
+      "id": "ord_test_02",
+      "store_id": "str_test_01",
+      "client_uuid": "uuid_test_02",
+      "order_date": "2026-08-30",
+      "order_time": "15:00:00",
+      "total_amount": 150000,
+      "cost_amount": 80000,
+      "payment_method": "transfer",
+      "source": "voice",
+      "voice_transcript": "Trăm rưỡi chuyển khoản",
+      "created_at": "2026-09-02T09:59:08.458Z",
+      "updated_at": "2026-09-02T09:59:08.458Z"
+    },
+    {
+      "id": "ord_1788343625105",
+      "store_id": "str_1788343361801",
+      "client_uuid": "uuid_1788343625099_p6lmd",
+      "order_date": "2026-09-02",
+      "order_time": "17:07:05",
+      "total_amount": 20000,
+      "cost_amount": 0,
+      "payment_method": "cash",
+      "source": "quick",
+      "created_at": "2026-09-02T10:07:05.105Z",
+      "updated_at": "2026-09-02T10:07:05.105Z",
+      "items": []
+    },
+    {
+      "id": "ord_1788343656251",
+      "store_id": "str_1788343361801",
+      "client_uuid": "uuid_1788343656238_hgeu6",
+      "order_date": "2026-09-02",
+      "order_time": "17:07:36",
+      "total_amount": 35000,
+      "cost_amount": 0,
+      "payment_method": "cash",
+      "source": "quick",
+      "created_at": "2026-09-02T10:07:36.251Z",
+      "updated_at": "2026-09-02T10:07:36.251Z",
+      "items": []
+    },
+    {
+      "id": "ord_1788343707401",
+      "store_id": "str_1788343361801",
+      "client_uuid": "uuid_1788343707396_v8vqp",
+      "order_date": "2026-09-02",
+      "order_time": "17:08:27",
+      "total_amount": 25000,
+      "cost_amount": 0,
+      "payment_method": "cash",
+      "source": "quick",
+      "created_at": "2026-09-02T10:08:27.401Z",
+      "updated_at": "2026-09-02T10:08:27.401Z",
+      "items": []
+    }
+  ],
+  "sales_items": [],
+  "tax_snapshots": [],
+  "tax_declarations": [],
+  "tax_rule_configs": {
+    "2026.02": {
+      "version": "2026.02",
+      "effective_from": "2026-05-13",
+      "effective_to": null,
+      "legal_basis": [
+        "NQ 68-NQ/TW (Bỏ thuế khoán)",
+        "NQ 198/2025/QH15 (Bỏ lệ phí môn bài)",
+        "NĐ 141/2026/NĐ-CP (Ngưỡng doanh thu miễn thuế 1 tỷ đ/năm)",
+        "TT 152/2025/TT-BTC (Chế độ kế toán HKD - Sổ S1a-HKD)",
+        "TT 50/2026/TT-BTC (Tờ khai thông báo doanh thu 01/TKN-CNKD)",
+        "NĐ 68/2026/NĐ-CP (Tỷ lệ thuế theo ngành)"
+      ],
+      "thresholds": {
+        "tax_exempt_annual_revenue": 1000000000,
+        "unsupported_above_revenue": 3000000000
+      },
+      "warning_levels": [
+        0.7,
+        0.9,
+        1
+      ],
+      "sector_rates": [
+        {
+          "code": "RETAIL",
+          "label": "Bán lẻ, tạp hóa",
+          "vat": 0.01,
+          "pit": 0.005,
+          "total": 0.015,
+          "verified": true
+        },
+        {
+          "code": "FNB",
+          "label": "Dịch vụ ăn uống",
+          "vat": 0.03,
+          "pit": 0.015,
+          "total": 0.045,
+          "verified": false
+        },
+        {
+          "code": "SERVICE",
+          "label": "Dịch vụ khác",
+          "vat": 0.05,
+          "pit": 0.02,
+          "total": 0.07,
+          "verified": true
+        },
+        {
+          "code": "OTHER",
+          "label": "Hoạt động khác",
+          "vat": 0.02,
+          "pit": 0.01,
+          "total": 0.03,
+          "verified": true
+        }
+      ],
+      "forms": {
+        "annual_declaration": {
+          "code": "01/TKN-CNKD",
+          "circular": "50/2026/TT-BTC",
+          "deadline": "01-31",
+          "applies_when": "annual_revenue <= 1000000000"
+        },
+        "revenue_ledger": {
+          "code": "S1a-HKD",
+          "circular": "152/2025/TT-BTC"
+        }
+      }
+    }
+  },
+  "bot_pairings": [
+    {
+      "id": "1788343148556",
+      "user_id": "usr_test_01",
+      "code": "675402",
+      "expires_at": "2026-09-02T10:09:08.556Z",
+      "used_at": "2026-09-02T09:59:08.559Z"
+    },
+    {
+      "id": "1788344490586",
+      "user_id": "usr_1788343348812",
+      "code": "475781",
+      "expires_at": "2026-09-02T10:31:30.585Z"
+    }
+  ],
+  "notification_settings": [
+    {
+      "store_id": "str_1788343361801",
+      "type": "daily_recap",
+      "enabled": true,
+      "send_at_hour": 21
+    }
+  ],
+  "notification_logs": [],
+  "audit_logs": [
+    {
+      "id": "aud_1788343625105",
+      "store_id": "str_1788343361801",
+      "entity": "SalesOrder",
+      "entity_id": "ord_1788343625105",
+      "action": "CREATE",
+      "new_value": {
+        "id": "ord_1788343625105",
+        "store_id": "str_1788343361801",
+        "client_uuid": "uuid_1788343625099_p6lmd",
+        "order_date": "2026-09-02",
+        "order_time": "17:07:05",
+        "total_amount": 20000,
+        "cost_amount": 0,
+        "payment_method": "cash",
+        "source": "quick",
+        "created_at": "2026-09-02T10:07:05.105Z",
+        "updated_at": "2026-09-02T10:07:05.105Z",
+        "items": []
+      },
+      "created_at": "2026-09-02T10:07:05.105Z"
+    },
+    {
+      "id": "aud_1788343656251",
+      "store_id": "str_1788343361801",
+      "entity": "SalesOrder",
+      "entity_id": "ord_1788343656251",
+      "action": "CREATE",
+      "new_value": {
+        "id": "ord_1788343656251",
+        "store_id": "str_1788343361801",
+        "client_uuid": "uuid_1788343656238_hgeu6",
+        "order_date": "2026-09-02",
+        "order_time": "17:07:36",
+        "total_amount": 35000,
+        "cost_amount": 0,
+        "payment_method": "cash",
+        "source": "quick",
+        "created_at": "2026-09-02T10:07:36.251Z",
+        "updated_at": "2026-09-02T10:07:36.251Z",
+        "items": []
+      },
+      "created_at": "2026-09-02T10:07:36.251Z"
+    },
+    {
+      "id": "aud_1788343707401",
+      "store_id": "str_1788343361801",
+      "entity": "SalesOrder",
+      "entity_id": "ord_1788343707401",
+      "action": "CREATE",
+      "new_value": {
+        "id": "ord_1788343707401",
+        "store_id": "str_1788343361801",
+        "client_uuid": "uuid_1788343707396_v8vqp",
+        "order_date": "2026-09-02",
+        "order_time": "17:08:27",
+        "total_amount": 25000,
+        "cost_amount": 0,
+        "payment_method": "cash",
+        "source": "quick",
+        "created_at": "2026-09-02T10:08:27.401Z",
+        "updated_at": "2026-09-02T10:08:27.401Z",
+        "items": []
+      },
+      "created_at": "2026-09-02T10:08:27.401Z"
+    }
+  ]
+}
