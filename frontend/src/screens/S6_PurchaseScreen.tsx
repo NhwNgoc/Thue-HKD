@@ -128,7 +128,7 @@ export const PurchaseScreen: React.FC<PurchaseScreenProps> = ({
       {isOcrProcessing && (
         <div className="bg-amber-50 border border-amber-200 p-4 m-3 rounded-2xl flex items-center space-x-3 text-amber-800 text-xs font-bold animate-pulse">
           <RefreshCw className="w-5 h-5 text-amber-600 animate-spin" />
-          <span>Gemini Vision AI đang đọc hóa đơn & so khớp giá vốn...</span>
+          <span>Đang nhận dạng chữ (Tesseract.js) & phân tích hóa đơn bằng AI...</span>
         </div>
       )}
 
@@ -213,6 +213,18 @@ export const PurchaseScreen: React.FC<PurchaseScreenProps> = ({
                 />
               </div>
             </div>
+
+            {/* Raw OCR text (Tesseract.js) for transparency/debugging */}
+            {ocrDraft.raw_ocr_text && (
+              <details className="mb-3 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+                <summary className="text-[10px] font-bold text-slate-500 cursor-pointer select-none">
+                  Xem văn bản OCR gốc (Tesseract.js)
+                </summary>
+                <pre className="mt-1.5 text-[10px] text-slate-500 whitespace-pre-wrap max-h-24 overflow-y-auto">
+                  {ocrDraft.raw_ocr_text}
+                </pre>
+              </details>
+            )}
 
             {/* Items Table */}
             <div className="mb-3">

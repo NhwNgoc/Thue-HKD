@@ -1,15 +1,20 @@
 import { Request, Response } from 'express';
 import { db, PurchaseOrder, PurchaseItem } from '../db/database.js';
 import { GeminiService } from '../services/geminiService.js';
+import { OcrService } from '../services/ocrService.js';
 
 export class PurchaseController {
   public static async parseOcr(req: Request, res: Response) {
     try {
       const storeId = req.body.store_id;
       const imageBuffer = req.file ? req.file.buffer : null;
+      if (!imageBuffer) return res.status(400).json({ error: 'Thiếu file ảnh hóa đơn' });
+
+      // Ảnh → văn bản (Tesseract.js), sau đó AI chỉ đọc và cấu trúc hóa văn bản đã OCR.
+      const ocrText = await OcrService.imageToText(imageBuffer);
 
       const storeProducts = db.data.products.filter(p => p.store_id === storeId && p.is_active);
-      const draft = await GeminiService.parsePurchaseInvoice(imageBuffer, storeProducts);
+      const draft = await GeminiService.parsePurchaseInvoice(ocrText, storeProducts);
 
       return res.json({ draft });
     } catch (err: any) {

@@ -14,6 +14,7 @@ import { ReportController } from './controllers/reportController.js';
 import { TaxController } from './controllers/taxController.js';
 import { BotController } from './controllers/botController.js';
 import { ContentController } from './controllers/contentController.js';
+import { FileController } from './controllers/fileController.js';
 import { startCronJobs } from './cron/scheduler.js';
 
 dotenv.config();
@@ -24,6 +25,9 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Behind the ngrok tunnel, trust X-Forwarded-* so req.protocol/host resolve to the public URL
+app.set('trust proxy', true);
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 } // 10MB limit
@@ -33,7 +37,7 @@ app.use(cors());
 app.use(express.json());
 
 // Initialize DB and background jobs
-initDatabase();
+await initDatabase();
 startCronJobs();
 
 // API Health Check
@@ -73,6 +77,7 @@ app.get('/api/reports/chart', ReportController.getCharts);
 app.get('/api/tax/status', TaxController.getStatus);
 app.get('/api/tax/rules', TaxController.getRules);
 app.post('/api/export/ledger', TaxController.exportLedger);
+app.post('/api/export/orders', TaxController.exportOrderList);
 app.post('/api/export/sales', TaxController.exportSales);
 app.post('/api/export/declaration', TaxController.exportDeclaration);
 
@@ -87,6 +92,9 @@ app.delete('/api/account', BotController.wipeAccountData);
 
 // Content / Guides
 app.get('/api/content/guide', ContentController.getGuide);
+
+// Exported files (public download links, e.g. shared via Zalo Bot)
+app.get('/api/files/:token', FileController.download);
 
 app.listen(PORT, () => {
   console.log(`🚀 App HKD Backend running on http://localhost:${PORT}`);

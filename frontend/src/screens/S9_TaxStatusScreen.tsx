@@ -42,6 +42,25 @@ export const TaxStatusScreen: React.FC<TaxStatusScreenProps> = ({ store, onOpenG
     }
   };
 
+  const handleExportOrderList = async () => {
+    setIsExporting(true);
+    try {
+      const res = await api.exportOrderList(store.id);
+      // Navigate to the real download URL (server sends Content-Disposition: attachment)
+      // instead of a blob+anchor trick, which Zalo Mini App WebViews often block.
+      window.open(res.file_url, '_blank');
+      alert(
+        res.sent_to_bot
+          ? '✅ File đang tải về máy. Link tải file cũng đã được gửi vào chat Zalo Bot của bạn!'
+          : '✅ File đang tải về máy. (Chưa liên kết Bot Zalo nên không gửi được vào chat)'
+      );
+    } catch (err: any) {
+      alert(err.message || 'Lỗi xuất danh sách đơn hàng');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   const handleExportDeclaration = async () => {
     setIsExporting(true);
     try {
@@ -160,6 +179,28 @@ export const TaxStatusScreen: React.FC<TaxStatusScreenProps> = ({ store, onOpenG
             >
               <Send className="w-3.5 h-3.5" />
               <span>Xuất Sổ Excel S1a-HKD qua Bot Zalo</span>
+            </button>
+          </div>
+
+          {/* Obligation 3: Full order list */}
+          <div className="bg-slate-50 rounded-2xl p-3 border border-slate-200 flex flex-col space-y-2">
+            <div className="flex items-start justify-between">
+              <div>
+                <div className="font-extrabold text-xs text-slate-800">
+                  📦 3. Danh sách toàn bộ đơn hàng
+                </div>
+                <div className="text-[11px] text-slate-500 mt-0.5">
+                  STT, tên sản phẩm, giá tiền, ngày tạo đơn — tải về máy hoặc gửi qua Zalo Bot
+                </div>
+              </div>
+            </div>
+            <button
+              onClick={handleExportOrderList}
+              disabled={isExporting}
+              className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-xs rounded-xl flex items-center justify-center space-x-1.5 shadow-xs transition"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5" />
+              <span>Xuất Excel Danh Sách Đơn Hàng</span>
             </button>
           </div>
         </div>

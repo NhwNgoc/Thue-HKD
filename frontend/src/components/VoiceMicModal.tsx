@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Mic, X, Check, Volume2, Sparkles, RefreshCw, AlertCircle } from 'lucide-react';
 import { api } from '../services/api';
+import { createBrowserSpeechRecognizer, isSpeechRecognitionSupported, SttController } from '../services/speechToText';
 
 interface VoiceMicModalProps {
   storeId: string;
@@ -19,21 +20,63 @@ export const VoiceMicModal: React.FC<VoiceMicModalProps> = ({
   const [seconds, setSeconds] = useState<number>(0);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [draft, setDraft] = useState<any | null>(null);
-  const [customText, setCustomText] = useState<string>('');
+  const [liveTranscript, setLiveTranscript] = useState<string>('');
 
   const timerRef = useRef<any>(null);
+  const sttRef = useRef<SttController | null>(null);
+  const sttSupported = useRef<boolean>(isSpeechRecognitionSupported());
 
   useEffect(() => {
     if (isOpen) {
       setDraft(null);
-      setCustomText('');
+      setLiveTranscript('');
       setSeconds(0);
+      setIsRecording(false);
     }
+    // Đóng modal (hoặc unmount) khi đang ghi -> dừng recognizer & timer, tránh rò rỉ mic đang mở
+    return () => {
+      sttRef.current?.stop();
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
   }, [isOpen]);
 
+  const processTranscript = async (text: string) => {
+    setIsProcessing(true);
+    try {
+      const res = await api.parseVoice(storeId, undefined, text);
+      setDraft(res);
+    } catch (err) {
+      console.error(err);
+      alert('Không phân tích được đơn hàng từ giọng nói, vui lòng thử lại.');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   const startRecording = () => {
+    setLiveTranscript('');
     setIsRecording(true);
     setSeconds(0);
+
+    sttRef.current = createBrowserSpeechRecognizer({
+      onInterim: (text) => setLiveTranscript(text),
+      onFinal: (text) => {
+        setIsRecording(false);
+        if (timerRef.current) clearInterval(timerRef.current);
+        if (text) {
+          processTranscript(text);
+        } else {
+          alert('Không nghe thấy nội dung nào, vui lòng thử lại hoặc chọn 1 câu mẫu bên dưới.');
+        }
+      },
+      onError: (message) => {
+        setIsRecording(false);
+        if (timerRef.current) clearInterval(timerRef.current);
+        alert(message);
+      }
+    });
+    sttRef.current.start();
+
     timerRef.current = setInterval(() => {
       setSeconds(prev => {
         if (prev >= 14) {
@@ -45,35 +88,15 @@ export const VoiceMicModal: React.FC<VoiceMicModalProps> = ({
     }, 1000);
   };
 
-  const stopRecording = async () => {
+  const stopRecording = () => {
     if (timerRef.current) clearInterval(timerRef.current);
-    setIsRecording(false);
-    setIsProcessing(true);
-
-    try {
-      // Send to voice API with hint or simulation
-      const res = await api.parseVoice(storeId, undefined, customText || 'Hai chai nước mắm 35k và 1 dầu ăn');
-      setDraft(res);
-    } catch (err) {
-      console.error(err);
-      alert('Không nhận diện được giọng nói, vui lòng thử lại.');
-    } finally {
-      setIsProcessing(false);
-    }
+    // onend của recognizer sẽ tự gọi onFinal/xử lý transcript hiện có
+    sttRef.current?.stop();
   };
 
   const handleSimulatePhrase = async (phrase: string) => {
-    setCustomText(phrase);
-    setIsProcessing(true);
-    try {
-      const res = await api.parseVoice(storeId, undefined, phrase);
-      setDraft(res);
-    } catch (err) {
-      console.error(err);
-      alert('Lỗi xử lý câu nói mẫu');
-    } finally {
-      setIsProcessing(false);
-    }
+    setLiveTranscript(phrase);
+    await processTranscript(phrase);
   };
 
   if (!isOpen) return null;
@@ -89,7 +112,7 @@ export const VoiceMicModal: React.FC<VoiceMicModalProps> = ({
             </div>
             <div>
               <h3 className="font-bold text-slate-800 text-sm">Ghi đơn bằng giọng nói</h3>
-              <p className="text-[11px] text-slate-400">Gemini Flash AI tự động nhận diện</p>
+              <p className="text-[11px] text-slate-400">Nhận diện giọng nói trực tiếp + AI phân tích đơn hàng</p>
             </div>
           </div>
           <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100">
@@ -101,7 +124,7 @@ export const VoiceMicModal: React.FC<VoiceMicModalProps> = ({
         {!draft ? (
           <div className="py-6 flex flex-col items-center text-center">
             {isRecording ? (
-              <div className="flex flex-col items-center">
+              <div className="flex flex-col items-center w-full">
                 <div className="relative mb-6">
                   <div className="w-24 h-24 rounded-full bg-rose-500/20 animate-ping absolute inset-0" />
                   <div className="w-24 h-24 rounded-full bg-rose-600 flex items-center justify-center text-white relative shadow-lg">
@@ -113,7 +136,7 @@ export const VoiceMicModal: React.FC<VoiceMicModalProps> = ({
                 <p className="text-xs text-slate-500 mb-4">Đang nghe... Thả nút hoặc bấm dừng để xử lý</p>
 
                 {/* Animated Waveform */}
-                <div className="flex items-center space-x-1 mb-6 h-8">
+                <div className="flex items-center space-x-1 mb-4 h-8">
                   {[40, 70, 30, 90, 60, 100, 50, 80, 45, 95, 35].map((h, idx) => (
                     <div
                       key={idx}
@@ -122,6 +145,13 @@ export const VoiceMicModal: React.FC<VoiceMicModalProps> = ({
                     />
                   ))}
                 </div>
+
+                {/* Live transcript preview */}
+                {liveTranscript && (
+                  <div className="w-full bg-white border border-rose-200 rounded-xl px-3 py-2 mb-4 text-xs text-slate-700 text-left max-h-16 overflow-y-auto">
+                    "{liveTranscript}"
+                  </div>
+                )}
 
                 <button
                   onClick={stopRecording}
@@ -133,19 +163,28 @@ export const VoiceMicModal: React.FC<VoiceMicModalProps> = ({
             ) : isProcessing ? (
               <div className="py-10 flex flex-col items-center">
                 <RefreshCw className="w-10 h-10 text-amber-500 animate-spin mb-3" />
-                <p className="font-bold text-slate-700 text-sm">Gemini đang phân tích câu nói...</p>
+                <p className="font-bold text-slate-700 text-sm">AI đang phân tích câu nói...</p>
                 <p className="text-xs text-slate-400 mt-1">Đang so khớp với danh mục hàng hóa của bạn</p>
               </div>
             ) : (
               <div className="w-full flex flex-col items-center">
-                <button
-                  onClick={startRecording}
-                  className="w-24 h-24 rounded-full bg-amber-500 hover:bg-amber-600 active:scale-95 text-white flex flex-col items-center justify-center shadow-lg transition mb-4"
-                >
-                  <Mic className="w-10 h-10" />
-                  <span className="text-[10px] font-bold mt-1">Bấm để nói</span>
-                </button>
-                <p className="text-xs text-slate-500 mb-5">Nhấn để bắt đầu nói đơn hàng (tối đa 15s)</p>
+                {sttSupported.current ? (
+                  <>
+                    <button
+                      onClick={startRecording}
+                      className="w-24 h-24 rounded-full bg-amber-500 hover:bg-amber-600 active:scale-95 text-white flex flex-col items-center justify-center shadow-lg transition mb-4"
+                    >
+                      <Mic className="w-10 h-10" />
+                      <span className="text-[10px] font-bold mt-1">Bấm để nói</span>
+                    </button>
+                    <p className="text-xs text-slate-500 mb-5">Nhấn để bắt đầu nói đơn hàng (tối đa 15s)</p>
+                  </>
+                ) : (
+                  <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-3 mb-5 text-xs text-amber-800 flex items-start space-x-2 text-left">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>Trình duyệt/app này chưa hỗ trợ nhận diện giọng nói trực tiếp. Hãy chọn 1 câu mẫu bên dưới để thử tính năng.</span>
+                  </div>
+                )}
 
                 {/* Sample Phrases */}
                 <div className="w-full bg-slate-50 border border-slate-200/80 rounded-2xl p-3 text-left">
@@ -247,4 +286,3 @@ export const VoiceMicModal: React.FC<VoiceMicModalProps> = ({
     </div>
   );
 };
-

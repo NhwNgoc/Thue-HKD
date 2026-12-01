@@ -6,7 +6,7 @@ import { BotService } from './services/botService.js';
 console.log('🧪 Running automated verification tests for App HKD...');
 
 // 1. Init DB
-initDatabase();
+await initDatabase();
 console.log('✅ 1. Database initialized');
 
 // 2. Create User & Store

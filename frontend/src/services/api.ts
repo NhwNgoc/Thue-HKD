@@ -198,6 +198,16 @@ export const api = {
     return res.blob();
   },
 
+  async exportOrderList(storeId: string): Promise<{ file_url: string; file_name: string; sent_to_bot: boolean }> {
+    const res = await fetch(`${API_BASE}/export/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ store_id: storeId })
+    });
+    if (!res.ok) throw new Error('Lỗi xuất danh sách đơn hàng');
+    return res.json();
+  },
+
   async exportDeclaration(storeId: string, year: number, sendViaBot: boolean): Promise<any> {
     const res = await fetch(`${API_BASE}/export/declaration`, {
       method: 'POST',

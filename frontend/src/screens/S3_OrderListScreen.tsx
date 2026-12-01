@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { SalesOrder, Store } from '../types';
 import { api } from '../services/api';
-import { Search, Calendar, Trash2, Edit2, ArrowLeft, Banknote, Landmark, Wallet, Mic, Zap, List } from 'lucide-react';
+import { Calendar, Trash2, Edit2, ArrowLeft, Banknote, Landmark, Wallet, Mic, Zap, List } from 'lucide-react';
 
 interface OrderListScreenProps {
   store: Store;
@@ -18,17 +18,17 @@ export const OrderListScreen: React.FC<OrderListScreenProps> = ({
   onOrderDeleted,
   onOrderUpdated
 }) => {
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [startDate, setStartDate] = useState<string>('');
+  const [endDate, setEndDate] = useState<string>('');
   const [editingOrder, setEditingOrder] = useState<SalesOrder | null>(null);
   const [editAmount, setEditAmount] = useState<string>('');
   const [editNote, setEditNote] = useState<string>('');
 
-  const filteredOrders = orders.filter(o =>
-    o.total_amount.toString().includes(searchQuery) ||
-    (o.note && o.note.toLowerCase().includes(searchQuery.toLowerCase())) ||
-    (o.voice_transcript && o.voice_transcript.toLowerCase().includes(searchQuery.toLowerCase())) ||
-    o.order_date.includes(searchQuery)
-  );
+  const filteredOrders = orders.filter(o => {
+    if (startDate && o.order_date < startDate) return false;
+    if (endDate && o.order_date > endDate) return false;
+    return true;
+  });
 
   // Group orders by date
   const groupedOrders: Record<string, SalesOrder[]> = {};
@@ -80,6 +80,15 @@ export const OrderListScreen: React.FC<OrderListScreenProps> = ({
   yesterday.setDate(yesterday.getDate() - 1);
   const yesterdayStr = yesterday.toISOString().split('T')[0];
 
+  const formatDateLabel = (dateStr: string) => {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const date = new Date(y, (m || 1) - 1, d || 1);
+    const weekdays = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+    const dd = String(date.getDate()).padStart(2, '0');
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    return `${weekdays[date.getDay()]}, ${dd}/${mm}/${date.getFullYear()}`;
+  };
+
   return (
     <div className="flex flex-col h-[calc(100vh-60px)] pb-14 bg-slate-50">
       {/* Top Bar */}
@@ -92,17 +101,38 @@ export const OrderListScreen: React.FC<OrderListScreenProps> = ({
         <div className="w-8" />
       </div>
 
-      {/* Search Input */}
+      {/* Date Range Filter */}
       <div className="p-3 shrink-0">
-        <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-          <input
-            type="text"
-            placeholder="Tìm theo số tiền, ghi chú, ngày..."
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-xs rounded-2xl bg-white border border-slate-200 focus:outline-none focus:ring-1 focus:ring-zalo-blue shadow-xs"
-          />
+        <div className="flex items-center space-x-2">
+          <div className="relative flex-1">
+            <Calendar className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
+            <input
+              type="date"
+              value={startDate}
+              onChange={e => setStartDate(e.target.value)}
+              max={endDate || undefined}
+              className="w-full pl-8 pr-2 py-2 text-xs rounded-2xl bg-white border border-slate-200 focus:outline-none focus:ring-1 focus:ring-zalo-blue shadow-xs"
+            />
+          </div>
+          <span className="text-xs text-slate-400 font-bold shrink-0">-</span>
+          <div className="relative flex-1">
+            <Calendar className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
+            <input
+              type="date"
+              value={endDate}
+              onChange={e => setEndDate(e.target.value)}
+              min={startDate || undefined}
+              className="w-full pl-8 pr-2 py-2 text-xs rounded-2xl bg-white border border-slate-200 focus:outline-none focus:ring-1 focus:ring-zalo-blue shadow-xs"
+            />
+          </div>
+          {(startDate || endDate) && (
+            <button
+              onClick={() => { setStartDate(''); setEndDate(''); }}
+              className="text-[10px] text-slate-400 font-bold px-1 shrink-0 hover:text-slate-600"
+            >
+              Xóa
+            </button>
+          )}
         </div>
       </div>
 
@@ -116,7 +146,7 @@ export const OrderListScreen: React.FC<OrderListScreenProps> = ({
           Object.keys(groupedOrders).sort((a, b) => b.localeCompare(a)).map(dateStr => {
             const dateOrders = groupedOrders[dateStr];
             const dateTotal = dateOrders.reduce((s, o) => s + o.total_amount, 0);
-            const dateLabel = dateStr === todayStr ? 'Hôm nay' : (dateStr === yesterdayStr ? 'Hôm qua' : dateStr);
+            const dateLabel = dateStr === todayStr ? 'Hôm nay' : (dateStr === yesterdayStr ? 'Hôm qua' : formatDateLabel(dateStr));
 
             return (
               <div key={dateStr} className="bg-white rounded-3xl border border-slate-200/80 p-3 shadow-xs">

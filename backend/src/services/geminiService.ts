@@ -41,6 +41,7 @@ export interface ParsedPurchaseInvoice {
   total_amount: number;
   confidence: number;
   items: ParsedInvoiceItem[];
+  raw_ocr_text?: string;
 }
 
 export class GeminiService {
@@ -256,27 +257,35 @@ Trả về CHÍNH XÁC một JSON Object duy nhất:
   }
 
   /**
-   * Parse Purchase Invoice using Gemini Vision OCR
+   * Structure a purchase invoice from raw OCR text (image → text is done up front by
+   * Tesseract.js in OcrService; Gemini here only reads/structures the extracted text).
    */
   public static async parsePurchaseInvoice(
-    imageBuffer: Buffer | null,
+    ocrText: string,
     products: Product[] = []
   ): Promise<ParsedPurchaseInvoice> {
     const genAI = this.getClient();
     const today = new Date().toISOString().split('T')[0];
 
-    if (genAI && imageBuffer) {
+    if (genAI && ocrText && ocrText.trim().length > 0) {
       try {
         const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
         const prompt = `
 Bạn là chuyên gia kế toán đọc hóa đơn, phiếu xuất kho, phiếu nhập hàng tiếng Việt.
+Dưới đây là văn bản được trích xuất từ ảnh hóa đơn bằng OCR (Tesseract.js). Văn bản OCR có thể lộn xộn, thiếu dấu, sai vài ký tự (VD: nhầm "O" thành "0", thiếu dấu chấm ngăn cách hàng nghìn) - hãy tự suy luận để sửa các lỗi rõ ràng đó.
+
+Văn bản OCR:
+"""
+${ocrText}
+"""
+
 Nhiệm vụ: Trích xuất thông tin hóa đơn nhập hàng thành JSON có cấu trúc.
 Yêu cầu:
 - Tên nhà cung cấp / đơn vị bán (supplier_name)
 - Số hóa đơn / số phiếu (doc_no)
 - Ngày lập phiếu (doc_date YYYY-MM-DD, nếu không rõ lấy ${today})
 - Tổng tiền thanh toán (total_amount)
-- Dòng hàng chi tiết: tên hàng (name), số lượng (qty), đơn giá (unit_price), thành tiền (amount), độ tin cậy (confidence 0.0 - 1.0).
+- Dòng hàng chi tiết: tên hàng (name), số lượng (qty), đơn giá (unit_price), thành tiền (amount), độ tin cậy (confidence 0.0 - 1.0, hạ thấp nếu đoạn OCR tương ứng không rõ ràng).
 
 Trả về CHÍNH XÁC một JSON Object:
 {
@@ -296,32 +305,24 @@ Trả về CHÍNH XÁC một JSON Object:
   ]
 }
 `;
-        const result = await model.generateContent([
-          prompt,
-          {
-            inlineData: {
-              data: imageBuffer.toString('base64'),
-              mimeType: 'image/jpeg'
-            }
-          }
-        ]);
+        const result = await model.generateContent(prompt);
 
         const text = result.response.text();
         const jsonMatch = text.match(/\{[\s\S]*\}/);
         if (jsonMatch) {
           const parsed = JSON.parse(jsonMatch[0]);
-          return this.enrichInvoiceItems(parsed, products, today);
+          return this.enrichInvoiceItems(parsed, products, today, ocrText);
         }
       } catch (err) {
-        console.warn('Gemini Vision OCR failed, using mock invoice fallback:', err);
+        console.warn('Gemini text-structuring of OCR result failed, using mock invoice fallback:', err);
       }
     }
 
-    // Fallback sample invoice OCR
-    return this.mockSampleInvoice(products, today);
+    // Fallback sample invoice (e.g. no API key configured, or OCR/Gemini both failed)
+    return this.mockSampleInvoice(products, today, ocrText);
   }
 
-  private static enrichInvoiceItems(parsed: any, products: Product[], today: string): ParsedPurchaseInvoice {
+  private static enrichInvoiceItems(parsed: any, products: Product[], today: string, ocrText?: string): ParsedPurchaseInvoice {
     const items: ParsedInvoiceItem[] = (parsed.items || []).map((it: any) => {
       const match = products.find(p => p.name.toLowerCase() === (it.name || '').toLowerCase()) ||
                     products.find(p => p.name.toLowerCase().includes((it.name || '').toLowerCase()) || (it.name || '').toLowerCase().includes(p.name.toLowerCase()));
@@ -358,11 +359,12 @@ Trả về CHÍNH XÁC một JSON Object:
       doc_date: parsed.doc_date || today,
       total_amount: total,
       confidence: parsed.confidence || 0.94,
-      items
+      items,
+      raw_ocr_text: ocrText
     };
   }
 
-  private static mockSampleInvoice(products: Product[], today: string): ParsedPurchaseInvoice {
+  private static mockSampleInvoice(products: Product[], today: string, ocrText?: string): ParsedPurchaseInvoice {
     const sampleItems: ParsedInvoiceItem[] = products.slice(0, 3).map((p, idx) => {
       const newPrice = Math.round(p.cost_price * 1.08); // +8% to trigger price update dialog
       return {
@@ -403,7 +405,8 @@ Trả về CHÍNH XÁC một JSON Object:
       doc_date: today,
       total_amount: total,
       confidence: 0.91,
-      items: sampleItems
+      items: sampleItems,
+      raw_ocr_text: ocrText
     };
   }
 }

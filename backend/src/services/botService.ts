@@ -157,20 +157,15 @@ export class BotService {
     return true;
   }
 
-  public static async sendDocument(chatId: string, fileName: string, fileBuffer: Buffer): Promise<boolean> {
-    const token = this.getBotToken();
-    console.log(`[Zalo Bot SendDocument] -> ChatID: ${chatId} | File: ${fileName} (${fileBuffer.length} bytes)`);
-
-    if (token && !token.startsWith('demo_')) {
-      try {
-        // Send notification text first
-        await this.sendMessage(chatId, `📎 **Tài liệu đính kèm**: ${fileName}`);
-        return true;
-      } catch (err) {
-        console.error('[Zalo Bot SendDocument Error]:', err);
-      }
-    }
-    return true;
+  /**
+   * The Zalo Bot API's sendMessage endpoint only accepts text (no file attachments,
+   * see https://docs.zaloplatforms.com/docs/BOT/apis/sendMessage), so documents are
+   * shared as a clickable download link instead (backed by FileStore + /api/files/:token).
+   */
+  public static async sendDocument(chatId: string, fileName: string, fileUrl: string): Promise<boolean> {
+    console.log(`[Zalo Bot SendDocument] -> ChatID: ${chatId} | File: ${fileName} | Link: ${fileUrl}`);
+    const message = `📎 **Tài liệu**: ${fileName}\n👉 Bấm vào link bên dưới để tải file về máy:\n${fileUrl}`;
+    return this.sendMessage(chatId, message);
   }
 }
 
